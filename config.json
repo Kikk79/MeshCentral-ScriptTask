@@ -1,18 +1,18 @@
 {
   "name": "InnovoScriptTask",
   "shortName": "innovoscripttask",
-  "version": "1.0.0",
-  "author": "Innovo (forked from Ryan Blenis)",
+  "version": "1.0.1",
+  "author": "Innovo (forked from Ryan Blenis), single-device re-dispatch fix by Klaus Lettenbichler",
   "description": "Script (PowerShell, BAT, Bash) runner for endpoints — with descriptions, categories, and search",
   "hasAdminPanel": false,
-  "homepage": "https://github.com/InnovoDeveloper/MeshCentral-ScriptTask",
-  "changelogUrl": "https://raw.githubusercontent.com/InnovoDeveloper/MeshCentral-ScriptTask/master/changelog.md",
-  "configUrl": "https://raw.githubusercontent.com/InnovoDeveloper/MeshCentral-ScriptTask/master/config.json",
-  "downloadUrl": "https://github.com/InnovoDeveloper/MeshCentral-ScriptTask/archive/master.zip",
+  "homepage": "https://github.com/Kikk79/MeshCentral-ScriptTask",
+  "changelogUrl": "https://raw.githubusercontent.com/Kikk79/MeshCentral-ScriptTask/master/changelog.md",
+  "configUrl": "https://raw.githubusercontent.com/Kikk79/MeshCentral-ScriptTask/master/config.json",
+  "downloadUrl": "https://github.com/Kikk79/MeshCentral-ScriptTask/archive/master.zip",
   "repository": {
     "type": "git",
-    "url": "https://github.com/InnovoDeveloper/MeshCentral-ScriptTask.git"
+    "url": "https://github.com/Kikk79/MeshCentral-ScriptTask.git"
   },
-  "versionHistoryUrl": "https://api.github.com/repos/InnovoDeveloper/MeshCentral-ScriptTask/tags",
+  "versionHistoryUrl": "https://api.github.com/repos/Kikk79/MeshCentral-ScriptTask/tags",
   "meshCentralCompat": ">=1.1.35"
 }

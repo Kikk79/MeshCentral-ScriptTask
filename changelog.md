@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Known Issues]
 - None. Please submit issues via [GitHub](https://github.com/InnovoDeveloper/MeshCentral-ScriptTask/issues).
 
+## [1.0.1] - 2026-05-05 (Kikk79 fork)
+### Fixed
+- **Single-device re-dispatch loop** — `db.js` `getPendingJobs()` had the `dispatchTime` filter commented out, which caused the 60-second `queueRun()` tick to re-dispatch the same job for as long as the agent had not yet sent `finalizeJob`. The agent obeyed each dispatch and spawned a fresh PowerShell instance, so multiple copies of the same script ran in parallel and clobbered each other. The filter is now active. The fix only affects the single-device path; the batch-deploy path was already correct because the batch dispatcher does not rely on `queueRun`. Refs: [InnovoDeveloper#1](https://github.com/InnovoDeveloper/MeshCentral-ScriptTask/issues/1).
+### Changed
+- `config.json` `homepage`, `changelogUrl`, `configUrl`, `downloadUrl`, `repository.url`, `versionHistoryUrl` now point at the Kikk79 fork so MeshCentral fetches the patched plugin archive.
+
 ## [0.0.23] - 2026-04-02
 ### Added
 - **Agent heartbeat system** — agent sends heartbeats every 30s while a script runs; server uses heartbeat freshness instead of fixed timeouts to detect stale nodes
