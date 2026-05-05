@@ -160,14 +160,20 @@ module.exports.CreateDB = function(meshserver) {
           if (nodeScope == null || !Array.isArray(nodeScope)) {
             return false;
           }
-          // return jobs that has online nodes and queue time requirements have been met
-          return obj.scriptFile.find( { 
-              type: 'job', 
+          // return jobs that have online nodes and queue time requirements have been met,
+          // and have not yet been dispatched. The single-device path in innovoscripttask.js
+          // sets dispatchTime right after sending the job to the agent, and the batch path
+          // adds jobs with dispatchTime already set. Without the dispatchTime filter, the
+          // 60s queueRun tick re-dispatches the same job for as long as the agent has not
+          // yet called finalizeJob, spawning multiple parallel PowerShell instances on the
+          // target node (see issue #1).
+          return obj.scriptFile.find( {
+              type: 'job',
               node: { $in: nodeScope },
               completeTime: null,
-              //dispatchTime: null,
+              dispatchTime: null,
               $or: [
-                  { dontQueueUntil: null }, 
+                  { dontQueueUntil: null },
                   { dontQueueUntil: { $lte: Math.floor(new Date() / 1000) } }
               ]
           }).toArray();
