@@ -1,6 +1,6 @@
-# InnovoScriptTask
+# InnovoScriptTask (Kikk79 fork)
 
-An enhanced script management plugin for [MeshCentral](https://github.com/Ylianst/MeshCentral). Forked from [ryanblenis/MeshCentral-ScriptTask](https://github.com/ryanblenis/MeshCentral-ScriptTask) with significant UI and functionality improvements.
+An enhanced script management plugin for [MeshCentral](https://github.com/Ylianst/MeshCentral). Maintained as a standalone fork by Klaus Lettenbichler since v1.1.0 (2026-05-06); no longer synced with [InnovoDeveloper/MeshCentral-ScriptTask](https://github.com/InnovoDeveloper/MeshCentral-ScriptTask). Lineage: Innovo, originally [ryanblenis/MeshCentral-ScriptTask](https://github.com/ryanblenis/MeshCentral-ScriptTask).
 
 Supports PowerShell, BAT, and Bash scripts on Windows, macOS, and Linux endpoints.
 
@@ -13,7 +13,7 @@ Ensure plugins are enabled in your MeshCentral config:
 
 Then in MeshCentral: **My Server > Plugins > Download plugin** and paste:
 ```
-https://raw.githubusercontent.com/InnovoDeveloper/MeshCentral-ScriptTask/master/config.json
+https://raw.githubusercontent.com/Kikk79/MeshCentral-ScriptTask/master/config.json
 ```
 
 Enable the plugin and restart MeshCentral.
@@ -68,6 +68,8 @@ Enable the plugin and restart MeshCentral.
 - Run confirmation dialog (shows script name and target device)
 - Delete confirmation with folder content warning
 - Auto-open history panels after confirming a run
+- **Single-job cancel** — `Cancel` button appears on stuck rows in the node-history and script-history tables (jobs that were dispatched but never reported back). Click marks the job `CANCELLED` with audit trail (user + ISO timestamp).
+- **Auto-cleanup on new run** — starting a new run for the same `(node, scriptId)` automatically closes out leftover zombie jobs as `AUTO-CANCELLED` so the re-dispatch logic sees a clean slate.
 
 ### Inherited Features
 - Script scheduling (one-time, minutes, hourly, daily, weekly)

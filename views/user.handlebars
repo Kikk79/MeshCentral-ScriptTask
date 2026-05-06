@@ -483,13 +483,13 @@
         <div class="infoBar">Node History</div>
         <div id="nodeHistory" class="infoContent">
             <table id="nHistTbl" cellspacing="0" cellpadding="0">
-                <tr><th>Time</th><th>Run By</th><th>Script</th><th>Status</th><th>Return Value</th></tr>
+                <tr><th>Time</th><th>Run By</th><th>Script</th><th>Status</th><th>Return Value</th><th>Action</th></tr>
             </table>
         </div>
         <div class="infoBar">Script History</div>
         <div id="scriptHistory" class="infoContent">
             <table id="sHistTbl" cellspacing="0" cellpadding="0">
-                <tr><th>Time</th><th>Run By</th><th>Node</th><th>Status</th><th>Return Value</th></tr>
+                <tr><th>Time</th><th>Run By</th><th>Node</th><th>Status</th><th>Return Value</th><th>Action</th></tr>
             </table>
         </div>
         <div class="infoBar">Variables</div>
@@ -1250,6 +1250,10 @@ function batchRetry(id, statuses) {
 function batchAction(action, id) {
     parent.meshserver.send({ action: 'plugin', plugin: 'innovoscripttask', pluginaction: action, id: id });
 }
+function jobAction(action, jobId) {
+    if (action === 'cancelJob' && !confirm('Job wirklich abbrechen? Der Job wird in der History als CANCELLED markiert.')) return;
+    parent.meshserver.send({ action: 'plugin', plugin: 'innovoscripttask', pluginaction: action, id: jobId });
+}
 
 var coll = document.getElementsByClassName("infoBar");
 for (var i = 0; i < coll.length; i++) {
@@ -1346,7 +1350,11 @@ function redrawScriptTree() {
               message.event.nodeHistory.sort((a, b) => (a.latestTime < b.latestTime) ? 1 : -1);
               message.event.nodeHistory.forEach(function(nh) {
                   nh = prepHistory(nh);
-                  let tpl = '<td>' + nh.timeStr + '</td><td>' + nh.runBy + '</td><td>' + nh.scriptName + '</td><td>' + nh.statusHtml + '</td><td><div class="retval-preview" onclick="this.classList.toggle(\'expanded\')">' + nh.returnTxt + '</div></td>';
+                  let isStuck = (nh.dispatchTime != null && nh.completeTime == null);
+                  let actionCell = isStuck
+                    ? '<td><button onclick="jobAction(\'cancelJob\',\'' + nh._id + '\')" style="color:var(--red);cursor:pointer;">Cancel</button></td>'
+                    : '<td></td>';
+                  let tpl = '<td>' + nh.timeStr + '</td><td>' + nh.runBy + '</td><td>' + nh.scriptName + '</td><td>' + nh.statusHtml + '</td><td><div class="retval-preview" onclick="this.classList.toggle(\'expanded\')">' + nh.returnTxt + '</div></td>' + actionCell;
                   let tr = nHistTbl.insertRow(-1);
                   tr.innerHTML = tpl;
                   tr.classList.add('stNHRow');
@@ -1366,7 +1374,11 @@ function redrawScriptTree() {
               message.event.scriptHistory.sort((a, b) => (a.latestTime < b.latestTime) ? 1 : -1);
               message.event.scriptHistory.forEach(function(nh) {
                   nh = prepHistory(nh);
-                  let tpl = '<td>' + nh.timeStr + '</td><td>' + nh.runBy + '</td><td>' + nNames[nh.node] + '</td><td>' + nh.statusHtml + '</td><td><div class="retval-preview" onclick="this.classList.toggle(\'expanded\')">' + nh.returnTxt + '</div></td>';
+                  let isStuck = (nh.dispatchTime != null && nh.completeTime == null);
+                  let actionCell = isStuck
+                    ? '<td><button onclick="jobAction(\'cancelJob\',\'' + nh._id + '\')" style="color:var(--red);cursor:pointer;">Cancel</button></td>'
+                    : '<td></td>';
+                  let tpl = '<td>' + nh.timeStr + '</td><td>' + nh.runBy + '</td><td>' + nNames[nh.node] + '</td><td>' + nh.statusHtml + '</td><td><div class="retval-preview" onclick="this.classList.toggle(\'expanded\')">' + nh.returnTxt + '</div></td>' + actionCell;
                   let tr = sHistTbl.insertRow(-1);
                   tr.innerHTML = tpl;
                   tr.classList.add('stSHRow');

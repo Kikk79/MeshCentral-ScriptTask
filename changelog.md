@@ -4,7 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Known Issues]
-- None. Please submit issues via [GitHub](https://github.com/InnovoDeveloper/MeshCentral-ScriptTask/issues).
+- None. Please submit issues via [GitHub](https://github.com/Kikk79/MeshCentral-ScriptTask/issues).
+
+## [1.1.0] - 2026-05-06 (Kikk79 fork — detached from InnovoDeveloper upstream)
+### Added
+- **Single-job cancel** — new server action `cancelJob` and a `Cancel` button in the per-node and per-script job-history tables. The button shows up only on rows where the job is dispatched but never completed (`dispatchTime != null && completeTime == null`). Click → `confirm` dialog → the job is marked `completeTime: <now>`, `returnVal: 'CANCELLED'`, `errorVal: 'Cancelled via UI by <user> at <ISO>'`. Same fields the `jobComplete` receiver writes, so behaviour in the history view and re-dispatch logic stays consistent.
+- **Auto-cleanup on `runScript`** — before a new run is queued, any leftover zombie job for the same `(node, scriptId)` is closed out with `returnVal: 'AUTO-CANCELLED'`. Prevents re-dispatch confusion when a previous run never sent `jobComplete` (agent disconnect, plugin reload, script crash). Helper `cancelStuckJobsForNodeAndScript` lives in `db.js` next to `getPendingJobs` and uses the inverse filter (`dispatchTime != null, completeTime == null`).
+- **Action column** in the node-history and script-history tables, holding the cancel button (or empty for non-stuck rows).
+### Changed
+- Repository declared standalone. Local `upstream` remote removed; ongoing work happens on `Kikk79/MeshCentral-ScriptTask` without sync to InnovoDeveloper.
+- Author field in `config.json` and `readme.md` rewritten to reflect Klaus Lettenbichler as fork maintainer; Innovo and Ryan Blenis remain in the lineage note.
 
 ## [1.0.1] - 2026-05-05 (Kikk79 fork)
 ### Fixed

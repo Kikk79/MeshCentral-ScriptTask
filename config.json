@@ -1,8 +1,8 @@
 {
   "name": "InnovoScriptTask",
   "shortName": "innovoscripttask",
-  "version": "1.0.1",
-  "author": "Innovo (forked from Ryan Blenis), single-device re-dispatch fix by Klaus Lettenbichler",
+  "version": "1.1.0",
+  "author": "Klaus Lettenbichler (Kikk79 fork). Lineage: Innovo, originally Ryan Blenis.",
   "description": "Script (PowerShell, BAT, Bash) runner for endpoints — with descriptions, categories, and search",
   "hasAdminPanel": false,
   "homepage": "https://github.com/Kikk79/MeshCentral-ScriptTask",

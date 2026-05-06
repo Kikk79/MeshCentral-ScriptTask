@@ -178,6 +178,28 @@ module.exports.CreateDB = function(meshserver) {
               ]
           }).toArray();
         };
+        // Inverse of getPendingJobs: jobs already dispatched (dispatchTime set) that never
+        // completed (completeTime null). Marks them AUTO-CANCELLED so the new run starts
+        // against a clean slate. Called from innovoscripttask.js runScript handler.
+        obj.cancelStuckJobsForNodeAndScript = function (nodeId, scriptId) {
+            var nowSec = Math.floor(Date.now() / 1000);
+            return obj.scriptFile.updateMany(
+                {
+                    type: 'job',
+                    node: nodeId,
+                    scriptId: scriptId,
+                    dispatchTime: { $ne: null },
+                    completeTime: null
+                },
+                {
+                    $set: {
+                        completeTime: nowSec,
+                        returnVal: 'AUTO-CANCELLED',
+                        errorVal: 'Auto-cancelled by new runScript at ' + new Date(nowSec * 1000).toISOString()
+                    }
+                }
+            );
+        };
         obj.getJobNodeHistory = function(nodeId) {
             return obj.scriptFile.find( { 
                 type: 'job', 

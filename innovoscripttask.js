@@ -1054,14 +1054,18 @@ module.exports.innovoscripttask = function (parent) {
             case 'runScript':
               var scriptId = command.scriptId;
               var sel = command.nodes;
+              // Auto-cleanup: any job for the same (node, scriptId) that is dispatched-but-not-
+              // completed is a leftover zombie from a previous run (agent disconnect, plugin
+              // reload, script crash without jobComplete). Mark it AUTO-CANCELLED before
+              // queueing the new job so the re-dispatch logic sees a clean slate.
+              var nodeList = Array.isArray(sel) ? sel : [sel];
               var proms = [];
-              if (Array.isArray(sel)) {
-                sel.forEach((s) => {
-                  proms.push(obj.db.addJob( { scriptId: scriptId, node: s, runBy: myparent.user.name } ));
-                });
-              } else {
-                proms.push(obj.db.addJob( { scriptId: scriptId, node: sel, runBy: myparent.user.name } ));
-              }
+              nodeList.forEach((s) => {
+                proms.push(
+                  obj.db.cancelStuckJobsForNodeAndScript(s, scriptId)
+                    .then(() => obj.db.addJob({ scriptId: scriptId, node: s, runBy: myparent.user.name }))
+                );
+              });
               Promise.all(proms)
               .then(() => {
                   return obj.db.get(scriptId);
@@ -1223,6 +1227,27 @@ module.exports.innovoscripttask = function (parent) {
                     obj.db.deletePendingBatchJobs(run._id);
                     obj.sendBatchProgress(run);
                 });
+            break;
+            case 'cancelJob':
+                // Manual cancel for a single-device job stuck in the dispatched-but-not-completed
+                // state (dispatchTime != null, completeTime == null). Sets the same fields the
+                // jobComplete receiver would set, with an explicit audit trail in errorVal.
+                (function() {
+                    var nowSec = Math.floor(Date.now() / 1000);
+                    var who = (myparent && myparent.user) ? myparent.user.name : 'unknown';
+                    obj.db.update(command.id, {
+                        completeTime: nowSec,
+                        returnVal: 'CANCELLED',
+                        errorVal: 'Cancelled via UI by ' + who + ' at ' + new Date(nowSec * 1000).toISOString()
+                    })
+                    .then(function() { return obj.db.get(command.id); })
+                    .then(function(jobs) {
+                        if (jobs && jobs.length) {
+                            obj.updateFrontEnd({ scriptId: jobs[0].scriptId, nodeId: jobs[0].node });
+                        }
+                    })
+                    .catch(function(e) { console.log('PLUGIN: InnovoScriptTask: cancelJob failed', e); });
+                })();
             break;
             case 'pauseBatchRun':
                 obj.db.updateBatchRun(command.id, { status: 'paused' });
